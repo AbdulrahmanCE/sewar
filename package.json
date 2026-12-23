@@ -1,0 +1,7 @@
+{
+  "name": "sewar",
+  "private": true,
+  "scripts": {
+    "build": "cd frontend && yarn build"
+  }
+}

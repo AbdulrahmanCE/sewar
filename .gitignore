@@ -1,0 +1,13 @@
+node_modules/
+__pycache__/
+*.pyc
+dist/
+build/
+.import_src/
+.source/
+.claude/
+.bildfast/
+*/public/
+*/www/
+.env
+.DS_Store

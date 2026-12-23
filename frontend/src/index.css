@@ -1,0 +1,284 @@
+/* Design system: @solvfast/ui — its tokens, resets and page rules. Its glass stylesheet is imported in main.tsx,
+   AFTER this file (Tailwind appends variant utilities to the end of this file; inlining glass here would reorder
+   the cascade). An @import must come before every other rule, hence @import instead of @tailwind. */
+@import "tailwindcss/base.css";
+@import "tailwindcss/components.css";
+@import "tailwindcss/utilities.css";
+@import "@solvfast/ui/theme.css";
+@import "@solvfast/ui/base.css";
+
+@layer base {
+  /* The design system colours borders only inside `.sf-app`; menus, dialogs and sheets portal to <body>, outside it,
+     so give every element the theme's border colour (Tailwind's default is a light gray — wrong in dark mode). */
+  * { @apply border-border; }
+
+  /* ── Sewar look (brief §2.1/§2.2, ref-09) — the coloured glow behind glass, in BOTH modes ──────────────
+     The @solvfast/ui surface ships an aurora only for dark mode and paints a SOLID sidebar (bg-sidebar).
+     The product spec requires a glow in light mode too and a GLASS sidebar the aurora shows through, so this
+     app overrides those two DS defaults (scoped to .sf-app; `.dark .sf-app` keeps the richer DS dark aurora). */
+  .sf-app {
+    background-image:
+      radial-gradient(55vw 55vw at -8% -12%, hsl(265 68% 55% / 0.20), transparent 60%),
+      radial-gradient(45vw 45vw at 108% -8%, hsl(14 92% 55% / 0.15), transparent 62%),
+      radial-gradient(50vw 50vw at 88% 110%, hsl(168 72% 48% / 0.13), transparent 60%);
+    background-attachment: fixed;
+  }
+  /* Sidebar (the shell's desktop <aside>) → Chrome glass so the aurora shows through it. */
+  .sf-app > aside {
+    background-color: color-mix(in srgb, hsl(var(--card)) 62%, transparent) !important;
+    backdrop-filter: blur(23px) saturate(1.3);
+    -webkit-backdrop-filter: blur(23px) saturate(1.3);
+  }
+  /* Top-bar page title → 700 weight (spec §2 type scale; the DS ships it at 500). */
+  .sf-glass-pane > h1 { font-weight: 700; }
+  /* Defensive guard: nothing should make the viewport scroll sideways. Wide tables/boards opt into their
+     OWN horizontal scroll via local `overflow-x-auto` wrappers; this just stops a stray element (long token,
+     fixed-width child) from widening the whole page — works the same in LTR and RTL. */
+  html, body, #root {
+    @apply max-w-full;
+    overflow-x: hidden;
+    /* Disable double-tap-to-zoom (pinch-zoom is blocked via the viewport meta in index.html). */
+    touch-action: manipulation;
+  }
+}
+
+/* Onboarding offer (O4) — a summary line flashes brand-primary when its number changes. */
+@keyframes onb-flash { 0% { color: hsl(var(--primary)); } 100% { color: inherit; } }
+.onb-flash { animation: onb-flash 1s ease-out; }
+
+/* Onboarding (O3) — each question slides in from the reading side. */
+@keyframes onb-slide-in { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: translateX(0); } }
+[dir="rtl"] .onb-slide { animation: onb-slide-in-rtl 200ms ease-out; }
+@keyframes onb-slide-in-rtl { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: translateX(0); } }
+.onb-slide { animation: onb-slide-in 200ms ease-out; }
+@media (prefers-reduced-motion: reduce) { .onb-slide { animation: none; } }
+
+/* Public landing page (O1) uses Alexandria, while the Sewar workspace keeps the DS fonts. */
+.font-alexandria, .font-alexandria :where(h1,h2,h3,h4,h5,h6,p,span,a,button,div,li) {
+  font-family: "Alexandria", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Builder hero (B10) — a frosted glass card with 8 soft, edgeless colour spots drifting BEHIND the glass,
+   clipped to the card's rounded corners. Each spot is a radial fade to transparent (no round edge) that
+   morphs shape (non-uniform scale) and drifts within its own small area; 12–18s cycles at varied speeds. */
+.sf-hero { position:relative; height:320px; border-radius:28px; overflow:hidden; isolation:isolate;
+  box-shadow: 0 30px 60px -20px rgba(15,10,40,.45), 0 8px 24px -12px rgba(15,10,40,.35); }
+/* Auth scene (A1c) — one soft violet glow + a faint dot grid fading out at the edges; no moving spots, no glass. */
+.sf-auth-bg { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+.sf-auth-bg::before { content:''; position:absolute; left:50%; top:46%; width:700px; height:700px; transform:translate(-50%,-50%);
+  background: radial-gradient(circle, rgba(81,33,149,.12), transparent 62%); }
+.dark .sf-auth-bg::before { background: radial-gradient(circle, rgba(81,33,149,.25), transparent 62%); }
+.sf-auth-bg::after { content:''; position:absolute; inset:0; opacity:.06;
+  background-image: radial-gradient(currentColor 1px, transparent 1px); background-size:24px 24px; color: hsl(var(--foreground));
+  -webkit-mask: radial-gradient(ellipse 70% 70% at 50% 50%, #000 30%, transparent 75%); mask: radial-gradient(ellipse 70% 70% at 50% 50%, #000 30%, transparent 75%); }
+/* Senaiy crossfade (img remounts on pose change) + bubble pop from the tail; off under reduced motion. */
+@keyframes sf-fade-in { from { opacity:0; } to { opacity:1; } }
+.sf-auth-figure { animation: sf-fade-in .2s ease both; }
+@keyframes sf-bubble-pop { from { opacity:0; transform: scale(.85); } to { opacity:1; transform: scale(1); } }
+.sf-bubble-pop { animation: sf-bubble-pop .25s ease both; transform-origin: bottom center; }
+@media (prefers-reduced-motion: reduce) { .sf-auth-figure, .sf-bubble-pop { animation:none; } }
+
+/* ── Sign-in stage (A1d) — Senaiy on a lit stage, AI agents flying around him, beside a glass form panel ───── */
+/* A violet spotlight centred on Senaiy + a faint dot grid that fades out towards the edges. */
+.sf-stage-light { position:absolute; left:50%; top:48%; width:760px; height:760px; transform:translate(-50%,-50%); pointer-events:none;
+  background: radial-gradient(circle, rgba(81,33,149,.5), rgba(81,33,149,.14) 45%, transparent 70%); }
+html:not(.dark) .sf-stage-light { background: radial-gradient(circle, rgba(81,33,149,.26), rgba(81,33,149,.07) 45%, transparent 70%); }
+.sf-stage-grid { position:absolute; inset:0; pointer-events:none; opacity:.07; color: hsl(var(--foreground));
+  background-image: radial-gradient(currentColor 1px, transparent 1px); background-size:26px 26px;
+  -webkit-mask: radial-gradient(circle at 50% 50%, #000 30%, transparent 75%); mask: radial-gradient(circle at 50% 50%, #000 30%, transparent 75%); }
+/* A glowing sky-blue floor under his feet. */
+.sf-stage-floor { position:absolute; left:50%; bottom:7vh; width:400px; height:46px; transform:translateX(-50%); pointer-events:none;
+  background: radial-gradient(ellipse, rgba(37,208,254,.45), transparent 70%); filter: blur(6px); }
+/* Senaiy floats on a WRAPPER (6s). The flip (scaleX) lives on the <img>, so the float never squashes him. */
+@keyframes sf-float { 0%,100%{ transform: translateY(0) } 50%{ transform: translateY(-8px) } }
+.sf-float { animation: sf-float 6s ease-in-out infinite; }
+/* Agents: a slow 3-point DRIFT on the outer element + a quick up-and-tilt BOB on the inner <img>. Each agent
+   carries its own --d (duration) / --dl (delay) and its own --x1..--y3 points, so none ever moves in sync. */
+@keyframes sf-agent-bob { 0%,100%{ transform: translateY(0) rotate(0) } 50%{ transform: translateY(-10px) rotate(-3deg) } }
+@keyframes sf-agent-drift { 0%,100%{ transform: translate(0,0) } 25%{ transform: translate(var(--x1),var(--y1)) } 50%{ transform: translate(var(--x2),var(--y2)) } 75%{ transform: translate(var(--x3),var(--y3)) } }
+.sf-agent { position:absolute; animation: sf-agent-drift var(--d) ease-in-out infinite; animation-delay: var(--dl); will-change: transform; }
+.sf-agent img { display:block; width:100%; animation: sf-agent-bob 3.2s ease-in-out infinite; animation-delay: var(--dl); }
+/* The three static colour glows behind the glass — flame top-end, sky bottom-end, teal bottom-centre; so the
+   panel always has colour to frost (15–22% strength, very blurred). */
+.sf-panel-glows i { position:absolute; border-radius:50%; filter: blur(90px); display:block; }
+/* The frosted glass form panel. */
+.sf-glass-panel { position:relative; backdrop-filter: blur(28px) saturate(140%); -webkit-backdrop-filter: blur(28px) saturate(140%);
+  background: rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.14);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), -20px 0 60px -30px rgba(0,0,0,.5); }
+html:not(.dark) .sf-glass-panel { background: rgba(255,255,255,.55); border-color: rgba(255,255,255,.9);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.7), -20px 0 60px -30px rgba(81,33,149,.18); }
+.sf-glass-panel::before { content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  background: radial-gradient(500px 240px at 0% 0%, rgba(255,255,255,.1), transparent 60%); }        /* top-start sheen */
+html:not(.dark) .sf-glass-panel::before { background: radial-gradient(500px 240px at 0% 0%, rgba(255,255,255,.5), transparent 60%); }
+@media (prefers-reduced-motion: reduce) { .sf-float, .sf-agent, .sf-agent img { animation: none !important; } }
+.sf-hero-colors { position:absolute; inset:0; overflow:hidden; opacity:.5; }          /* dark: 40–55% */
+.dark .sf-hero { box-shadow: 0 30px 70px -20px rgba(0,0,0,.6), 0 8px 24px -12px rgba(0,0,0,.5); }
+/* Light mode: lighter card, pastel spots, soft violet-tinted shadow. */
+html:not(.dark) .sf-hero { box-shadow: 0 26px 55px -22px rgba(81,33,149,.30), 0 6px 18px -10px rgba(81,33,149,.22); }
+html:not(.dark) .sf-hero-colors { opacity:.4; }                                       /* light: 35–45% */
+
+/* Each spot: a radial colour fade (edgeless) + blur; morphs via non-uniform scale, drifts in its own patch. */
+.sf-spot { position:absolute; filter: blur(26px); will-change: transform; mix-blend-mode: normal; }
+.dark .sf-spot { mix-blend-mode: screen; }
+.sf-spot::before { content:''; position:absolute; inset:0; border-radius:50%;
+  background: radial-gradient(circle at 50% 50%, var(--c) 0%, color-mix(in srgb, var(--c) 55%, transparent) 38%, transparent 70%); }
+
+/* 8 spots — 2 of each brand colour, mixed across both halves, sizes 15–25% of the card, some cut by the edges.
+   Keyframes drift within a small local area and squash/stretch for an organic, never-circular shape. */
+@keyframes sf-s1 { 0%,100%{transform:translate(0,0) scale(1,1)} 25%{transform:translate(11%,13%) scale(1.22,.86)} 50%{transform:translate(4%,-9%) scale(.9,1.2)} 75%{transform:translate(-10%,7%) scale(1.12,1.04)} }
+@keyframes sf-s2 { 0%,100%{transform:translate(0,0) scale(1,1)} 25%{transform:translate(-12%,9%) scale(.84,1.24)} 50%{transform:translate(9%,-11%) scale(1.2,.9)} 75%{transform:translate(-6%,-8%) scale(1,1.14)} }
+@keyframes sf-s3 { 0%,100%{transform:translate(0,0) scale(1,1)} 25%{transform:translate(10%,-12%) scale(1.24,.95)} 50%{transform:translate(-11%,10%) scale(.88,1.18)} 75%{transform:translate(8%,8%) scale(1.1,.9)} }
+@keyframes sf-s4 { 0%,100%{transform:translate(0,0) scale(1,1)} 25%{transform:translate(13%,10%) scale(.86,1.22)} 50%{transform:translate(-9%,-12%) scale(1.2,.92)} 75%{transform:translate(6%,11%) scale(1.06,1.1)} }
+.sf-spot1 { --c:#512195; width:36%; aspect-ratio:1.2; left:2%;   top:4%;  animation: sf-s1 13s ease-in-out infinite; }
+.sf-spot2 { --c:#FE4E18; width:30%; aspect-ratio:.9;  left:52%;  top:-4%; animation: sf-s2 15s ease-in-out infinite; }
+.sf-spot3 { --c:#25D0FE; width:33%; aspect-ratio:1.1; left:80%;  top:6%;  animation: sf-s3 12s ease-in-out infinite; }
+.sf-spot4 { --c:#FE4E18; width:36%; aspect-ratio:1.15; left:-6%; top:44%; animation: sf-s4 14s ease-in-out infinite; }
+.sf-spot5 { --c:#11BF9D; width:31%; aspect-ratio:1;   left:40%;  top:56%; animation: sf-s2 13.5s ease-in-out infinite; }
+.sf-spot6 { --c:#512195; width:34%; aspect-ratio:1.05; left:88%; top:38%; animation: sf-s3 16s ease-in-out infinite; }
+.sf-spot7 { --c:#25D0FE; width:30%; aspect-ratio:.95; left:12%;  top:84%; animation: sf-s1 12.5s ease-in-out infinite; }
+.sf-spot8 { --c:#11BF9D; width:32%; aspect-ratio:1.1; left:70%;  top:88%; animation: sf-s4 14.5s ease-in-out infinite; }
+
+/* The frosted glass over the spots: tint + background blur, lit top-left edge, top highlight, corner sheen, fine grain. */
+.sf-hero-glass { position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  backdrop-filter: blur(4px) saturate(1.15); -webkit-backdrop-filter: blur(4px) saturate(1.15);
+  background: radial-gradient(120% 90% at 0% 0%, rgba(255,255,255,.07), transparent 45%), rgba(255,255,255,.01);  /* top-left sheen + tint */
+  border: 1px solid rgba(255,255,255,.14);                 /* uniform → follows the rounded corners */
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 0 60px -20px rgba(255,255,255,.15); }
+html:not(.dark) .sf-hero-glass { background: radial-gradient(120% 90% at 0% 0%, rgba(255,255,255,.22), transparent 45%), rgba(255,255,255,.08); border-color: rgba(255,255,255,.55);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 0 60px -20px rgba(255,255,255,.4); }
+/* A gradient "lit edge" that's brighter top-left, fading to bottom-right — drawn as a masked 1px ring so it
+   follows the 28px corners (border-image would square them off). */
+.sf-hero-glass::before { content:''; position:absolute; inset:0; border-radius:inherit; padding:1px;
+  background: linear-gradient(135deg, rgba(255,255,255,.6), rgba(255,255,255,.1) 45%, rgba(255,255,255,0) 75%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+html:not(.dark) .sf-hero-glass::before { background: linear-gradient(135deg, rgba(255,255,255,.95), rgba(255,255,255,.35) 45%, rgba(255,255,255,0) 75%); }
+/* fine frosted grain (~3%) */
+.sf-hero-glass::after { content:''; position:absolute; inset:0; border-radius:inherit; opacity:.03;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sf-spot { animation: none !important; }
+}
+
+/* Implementation workspace — select mode: outline elements tagged with data-sel on hover (I4 §4.4). */
+[data-select-mode="on"] [data-sel] { cursor: crosshair; }
+[data-select-mode="on"] [data-sel]:hover { outline: 2px solid hsl(var(--primary)); outline-offset: 2px; border-radius: 0.5rem; }
+
+/* ── Onboarding AI message box (O7 §1) ───────────────────────────────────────── */
+@property --onb-angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+/* The box uses the house glass (the same `sf-glass-pane` the cards use, added in the JSX); here we only
+   keep the radius, a stronger blur, a soft lift, and the focused rotating gradient. */
+.onb-box {
+  position: relative; border-radius: 20px;
+  backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+  box-shadow: 0 10px 40px -12px rgba(81,33,149,0.25);
+}
+/* Focused → the whole container border becomes a rotating brand conic-gradient (the ANGLE animates). */
+.onb-box:focus-within::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  background: conic-gradient(from var(--onb-angle), #FE4E18, #512195, #25D0FE, #11BF9D, #FE4E18);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: onb-spin 4s linear infinite;
+}
+@keyframes onb-spin { to { --onb-angle: 360deg; } }
+/* Attach + mic: muted idle, full on focus. */
+.onb-tool { opacity: .6; }
+.onb-box:focus-within .onb-tool { opacity: 1; }
+/* Send pill: muted + not clickable idle; active = a glassy FILLED primary pill (violet light / flame dark
+   via --primary) with white icon + label, like the Next button. */
+.onb-send { background: transparent; border: 1px solid hsl(var(--border)); color: hsl(var(--foreground) / .5); pointer-events: none; }
+.onb-box:focus-within .onb-send {
+  pointer-events: auto; color: #fff; border-color: transparent;
+  background: linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,0)), hsl(var(--primary));
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 2px 10px -3px hsl(var(--primary) / .55);
+}
+
+@keyframes onb-wave { 0%,100% { height: 5px; } 50% { height: 14px; } }
+.onb-wave { height: 5px; animation: onb-wave 0.8s ease-in-out infinite; }
+/* Teal flash on an input that was just filled from the box (O7 §3). */
+@keyframes onb-fill { 0% { box-shadow: 0 0 0 3px rgba(17,191,157,.6); background-color: rgba(17,191,157,.14); } 100% { box-shadow: 0 0 0 0 transparent; background-color: transparent; } }
+.onb-fill-flash { animation: onb-fill 1s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .onb-box:focus-within::before { animation: none; }
+  .onb-wave, .onb-fill-flash { animation: none; }
+}
+
+/* Welcome success screen — entrance motion (O6 §6.3) */
+@keyframes onb-wel-card { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
+@keyframes onb-wel-senaiy { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes onb-wel-check { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: scale(1); } }
+.onb-wel-card { animation: onb-wel-card 300ms ease-out both; }
+.onb-wel-senaiy { animation: onb-wel-senaiy 500ms ease-out 150ms both; }
+.onb-wel-check { animation: onb-wel-check 400ms ease-out 200ms both; }
+@media (prefers-reduced-motion: reduce) { .onb-wel-card, .onb-wel-senaiy, .onb-wel-check { animation: none; } }
+
+/* Payment welcome — "What happens next" rows fade in one after another (O7 §7.3) */
+@keyframes onb-wel-row { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.onb-wel-row { animation: onb-wel-row 400ms ease-out both; }
+@media (prefers-reduced-motion: reduce) { .onb-wel-row { animation: none; } }
+
+/* ── "Your system" live preview panel (O9 §6) ─────────────────────────────────── */
+@keyframes onb-pop { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: scale(1); } }
+.onb-pop { animation: onb-pop 300ms ease-out both; }
+@keyframes onb-flip { from { opacity: 0; transform: perspective(600px) rotateY(90deg); } to { opacity: 1; transform: perspective(600px) rotateY(0); } }
+.onb-flip { animation: onb-flip 600ms ease-out both; }
+@keyframes onb-chip-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+.onb-chip-in { animation: onb-chip-in 340ms ease-out both; }
+.onb-bar { transition: width 600ms ease-out; }
+/* speech-bubble tail pointing at Senaiy (start side; flips in RTL) */
+.onb-bubble::before { content: ""; position: absolute; top: 14px; inset-inline-start: -7px; width: 0; height: 0;
+  border-block: 7px solid transparent; border-inline-end: 8px solid #fff; }
+@media (prefers-reduced-motion: reduce) {
+  .onb-pop, .onb-flip, .onb-chip-in { animation: none; }
+  .onb-bar { transition: none; }
+}
+
+/* Preview panel adapts to short viewports (O10 §1.3): Senaiy's row + image shrink under 760px tall. */
+.onb-senaiy-row { height: 190px; }
+.onb-senaiy-img { width: 140px; }
+@media (max-height: 760px) {
+  .onb-senaiy-row { height: 150px; }
+  .onb-senaiy-img { width: 115px; }
+}
+
+/* Payment card 3D flip (O11 §8.1) */
+.onb-card3d { transform-style: preserve-3d; transition: transform .5s ease; }
+.onb-card3d.flipped { transform: rotateY(180deg); }
+.onb-card-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.onb-card-back { transform: rotateY(180deg); }
+/* O13 — crossfade the face when the tier/network is detected */
+.onb-card-xfade { animation: onbCardXfade .3s ease; }
+@keyframes onbCardXfade { from { opacity: 0; } to { opacity: 1; } }
+/* brushed-metal (Gold) and carbon (Infinite/Black) textures */
+.onb-tex-brushed { background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.14) 0 1px, transparent 1px 3px); }
+.onb-tex-carbon { background-image: linear-gradient(45deg, rgba(255,255,255,.05) 25%, transparent 25% 50%, rgba(255,255,255,.05) 50% 75%, transparent 75%); background-size: 6px 6px; }
+@media (prefers-reduced-motion: reduce) { .onb-card3d, .onb-card-xfade { transition: none; animation: none; } }
+
+/* I13 §4 — thin, edge-anchored scrollbar for the implementation chat (hover-only thumb). */
+.sf-scroll { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+.sf-scroll:hover, .sf-scroll:focus-within, .sf-scroll:active { scrollbar-color: rgba(255,255,255,.2) transparent; }
+.sf-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+.sf-scroll::-webkit-scrollbar-track { background: transparent; }
+.sf-scroll::-webkit-scrollbar-thumb { background: transparent; border-radius: 9999px; }
+.sf-scroll:hover::-webkit-scrollbar-thumb, .sf-scroll:active::-webkit-scrollbar-thumb { background: rgba(255,255,255,.2); }
+
+/* I13 §9 — the end screen "pop/spring in" (scale 0.8 → 1). Honours reduced motion via JS gating. */
+@keyframes implPop { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: scale(1); } }
+
+/* I14 — phase 1 concept animations */
+@keyframes implBlink { 0%,60%,100% { opacity:.3; transform:none } 30% { opacity:1; transform:translateY(-3px) } }
+@keyframes implSpin { to { transform:translate(-50%,-50%) rotate(360deg) } }
+@keyframes implFloat { 50% { transform:translateY(-10px) } }
+
+/* I15 — loading/end hero (full-body) animations */
+@keyframes implFloat2 { 50% { transform:translateY(-12px) } }
+@keyframes implPulse { 50% { transform:scale(1.1); opacity:.75 } }
+@keyframes implSpin2 { to { transform:rotate(360deg) } }
+@keyframes implPop { from { opacity:0; transform:translateY(10px) scale(.96) } to { opacity:1; transform:none } }
+
+/* Hide the scrollbar entirely while keeping scroll (the implementation chat). */
+.sf-noscroll { scrollbar-width: none; -ms-overflow-style: none; }
+.sf-noscroll::-webkit-scrollbar { width: 0; height: 0; display: none; }

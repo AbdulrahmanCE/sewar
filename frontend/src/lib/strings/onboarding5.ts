@@ -1,0 +1,36 @@
+/** i18n — "onboarding5" (O5: AI-agents step + offer wording). Both ar + en. */
+const strings = {
+  ar: {
+    st5_step_agents: "وكلاؤك",
+    st5_q1_t: "هل ترغب بوكلاء ذكاء اصطناعي في حلّك؟", st5_q1_h: "يعمل الوكلاء داخل {pkgs}: يردّون ويتابعون ويراقبون المواعيد مع فريقك.",
+    st5_yes: "نعم، أرني الوكلاء", st5_not_now: "ليس الآن — يمكنني إضافتهم لاحقًا",
+    st5_choose_t: "اختر وكلاءك", st5_choose_h: "موزّعون حسب باقاتك.",
+    st5_no_agents: "لا وكلاء الآن. يمكنك توظيفهم في أي وقت من الذكاء الاصطناعي ← فريق الوكلاء.",
+    st5_count: "{n} وكلاء · {price} / شهر", st5_add: "إضافة", st5_added: "مُضاف",
+    st5_oncall: "عند الطلب", st5_oncall_d: "لعمل متقطّع، بضع مرات أسبوعيًا.",
+    st5_parttime: "دوام جزئي", st5_parttime_d: "لحصة ثابتة من العمل بجانب فريقك.",
+    st5_fulltime: "دوام كامل", st5_fulltime_d: "طاقة الوكيل الشهرية الكاملة، مخصّصة لك.",
+    st5_credits: "{n} رصيد", st5_per_mo: "/شهر",
+    st5_chip_industry: "باقة قطاعك", st5_chip_complementary: "باقتك المكمّلة", st5_chip_addon: "إضافة",
+    st5_setup_fee: "رسوم الإعداد", st5_setup_coins_line: "يشمل {coins} كوين لوكلاء سِوار لإعداد تطبيقاتك معك.",
+    st5_change_agents: "تغيير الوكلاء", st5_team_q: "هل ترغب بساعات فريقنا أيضًا؟", st5_team_h: "ساعات من فريق التنفيذ، لأي شيء تفضّل أن نقوم به. صالحة 12 شهرًا.",
+    st5_team_impl: "التنفيذ", st5_team_consult: "الاستشارة",
+  },
+  en: {
+    st5_step_agents: "Your AI agents",
+    st5_q1_t: "Would you like AI agents in your solution?", st5_q1_h: "Agents work inside {pkgs}: they reply, follow up and watch deadlines with your team.",
+    st5_yes: "Yes, show me the agents", st5_not_now: "Not now — I can add them later",
+    st5_choose_t: "Choose your agents", st5_choose_h: "Grouped by your packages.",
+    st5_no_agents: "No agents for now. You can hire them any time from AI → Agent team.",
+    st5_count: "{n} agents · {price} / month", st5_add: "Add", st5_added: "Added",
+    st5_oncall: "On-Call", st5_oncall_d: "For occasional work, a few times a week.",
+    st5_parttime: "Part-Time", st5_parttime_d: "For a steady share of the work alongside your team.",
+    st5_fulltime: "Full-Time", st5_fulltime_d: "The agent's full monthly capacity, dedicated to you.",
+    st5_credits: "{n} credits", st5_per_mo: "/mo",
+    st5_chip_industry: "Your industry package", st5_chip_complementary: "Your complementary package", st5_chip_addon: "Add-on",
+    st5_setup_fee: "Setup fee", st5_setup_coins_line: "Includes {coins} coins for Sewar's agents to set up your apps with you.",
+    st5_change_agents: "Change agents", st5_team_q: "Would you like our team's hours as well?", st5_team_h: "Hours from our implementation team, for anything you'd rather we do. Valid 12 months.",
+    st5_team_impl: "Implementation", st5_team_consult: "Consultation",
+  },
+};
+export default strings;
